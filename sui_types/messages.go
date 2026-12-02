@@ -21,11 +21,12 @@ type TransactionDataV1 struct {
 	Expiration TransactionExpiration
 }
 
-// TransactionExpiration is a BCS oneof (enum): at most one of None, Epoch, or ValidDuring is non-nil.
+// TransactionExpiration is a BCS oneof (enum): at most one of None, Epoch, ValidDuring, or Validity is non-nil.
 type TransactionExpiration struct {
 	None        *lib.EmptyEnum
 	Epoch       *EpochId
 	ValidDuring *ValidDuringExpiration
+	Validity    *ValidityExpiration
 }
 
 func (t TransactionExpiration) IsBcsEnum() {
@@ -42,6 +43,25 @@ type ValidDuringExpiration struct {
 	MaxTimestamp *uint64 `bcs:"optional"`
 	Chain        []byte
 	Nonce        uint32
+}
+
+// ValidityExpiration corresponds to TransactionExpiration::Validity: the ValidDuring
+// bounds plus the validators allowed to propose the transaction in consensus.
+type ValidityExpiration struct {
+	MinEpoch         *uint64 `bcs:"optional"`
+	MaxEpoch         *uint64 `bcs:"optional"`
+	MinTimestamp     *uint64 `bcs:"optional"`
+	MaxTimestamp     *uint64 `bcs:"optional"`
+	Chain            []byte
+	Nonce            uint32
+	AllowedProposers *AllowedProposers `bcs:"optional"`
+}
+
+// AllowedProposers holds the committee indices, in Epoch's committee, of the
+// validators allowed to propose a transaction in consensus.
+type AllowedProposers struct {
+	Epoch     EpochId
+	Proposers []uint32
 }
 
 type GasData struct {
