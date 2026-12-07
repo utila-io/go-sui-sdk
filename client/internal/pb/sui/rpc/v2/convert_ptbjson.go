@@ -62,10 +62,32 @@ func fundsWithdrawalJSON(arg sui_types.FundsWithdrawalArg) map[string]interface{
 	if arg.TypeArg.Balance != nil {
 		out["typeArg"] = map[string]interface{}{"balance": typeTagString(*arg.TypeArg.Balance)}
 	}
-	if arg.WithdrawFrom.Sender != nil {
-		out["withdrawFrom"] = "sender"
+	if withdrawFrom := withdrawFromJSON(arg.WithdrawFrom); withdrawFrom != nil {
+		out["withdrawFrom"] = withdrawFrom
 	}
 	return out
+}
+
+// withdrawFromJSON renders the withdrawal source in Sui's camelCase SuiWithdrawFrom form.
+func withdrawFromJSON(from sui_types.WithdrawFrom) interface{} {
+	switch {
+	case from.Sender != nil:
+		return "sender"
+	case from.Sponsor != nil:
+		return "sponsor"
+	case from.SenderAllowance != nil:
+		return map[string]interface{}{"senderAllowance": map[string]interface{}{
+			"funder":    from.SenderAllowance.Funder.String(),
+			"allowance": from.SenderAllowance.Allowance.String(),
+		}}
+	case from.FrozenAddress != nil:
+		return map[string]interface{}{"frozenAddress": map[string]interface{}{
+			"seizedFrom": from.FrozenAddress.SeizedFrom.String(),
+			"seizeAuth":  from.FrozenAddress.SeizeAuth.String(),
+		}}
+	default:
+		return nil
+	}
 }
 
 // pureJSON renders a pure input: typed when inferred, otherwise a null
