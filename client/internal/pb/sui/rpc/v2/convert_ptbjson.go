@@ -68,22 +68,36 @@ func fundsWithdrawalJSON(arg sui_types.FundsWithdrawalArg) map[string]interface{
 	return out
 }
 
+// JSON names of Sui's camelCase SuiWithdrawFrom variants and their fields.
+const (
+	withdrawFromSender          = "sender"
+	withdrawFromSponsor         = "sponsor"
+	withdrawFromSenderAllowance = "senderAllowance"
+	withdrawFromFrozenAddress   = "frozenAddress"
+
+	senderAllowanceFunder    = "funder"
+	senderAllowanceAllowance = "allowance"
+
+	frozenAddressSeizedFrom = "seizedFrom"
+	frozenAddressSeizeAuth  = "seizeAuth"
+)
+
 // withdrawFromJSON renders the withdrawal source in Sui's camelCase SuiWithdrawFrom form.
 func withdrawFromJSON(from sui_types.WithdrawFrom) interface{} {
 	switch {
 	case from.Sender != nil:
-		return "sender"
+		return withdrawFromSender
 	case from.Sponsor != nil:
-		return "sponsor"
+		return withdrawFromSponsor
 	case from.SenderAllowance != nil:
-		return map[string]interface{}{"senderAllowance": map[string]interface{}{
-			"funder":    from.SenderAllowance.Funder.String(),
-			"allowance": from.SenderAllowance.Allowance.String(),
+		return map[string]interface{}{withdrawFromSenderAllowance: map[string]interface{}{
+			senderAllowanceFunder:    from.SenderAllowance.Funder.String(),
+			senderAllowanceAllowance: from.SenderAllowance.Allowance.String(),
 		}}
 	case from.FrozenAddress != nil:
-		return map[string]interface{}{"frozenAddress": map[string]interface{}{
-			"seizedFrom": from.FrozenAddress.SeizedFrom.String(),
-			"seizeAuth":  from.FrozenAddress.SeizeAuth.String(),
+		return map[string]interface{}{withdrawFromFrozenAddress: map[string]interface{}{
+			frozenAddressSeizedFrom: from.FrozenAddress.SeizedFrom.String(),
+			frozenAddressSeizeAuth:  from.FrozenAddress.SeizeAuth.String(),
 		}}
 	default:
 		return nil
