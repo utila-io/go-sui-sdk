@@ -1,0 +1,42 @@
+name: Sui format drift
+
+# Post to Slack when a new Sui testnet or mainnet release has a different BCS format than the previous release
+# of the same network. Then sui_types possibly needs the same change.
+# A testnet release usually comes about 8 days before the mainnet release, so a daily run finds the change in time.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # A channel ID instead of the name would survive a rename of the channel.
+  SUI_FORMAT_SLACK_CHANNEL: "#on-call-alerts"
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+
+      - name: Compare formats
+        id: drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/sui-format-drift.sh
+
+      # The compare step fails when it reports a release. Thus the run stays red also after the post.
+      - name: Post to Slack
+        if: failure() && steps.drift.outputs.drift == 'true'
+        uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            {
+              "channel": "${{ env.SUI_FORMAT_SLACK_CHANNEL }}",
+              "text": ${{ toJSON(steps.drift.outputs.text) }}
+            }
