@@ -268,11 +268,26 @@ func (WithdrawalTypeArg) IsBcsEnum() {
 }
 
 type WithdrawFrom struct {
-	Sender *lib.EmptyEnum
+	Sender          *lib.EmptyEnum
+	Sponsor         *lib.EmptyEnum
+	SenderAllowance *SenderAllowanceWithdrawFrom
+	FrozenAddress   *FrozenAddressWithdrawFrom
 }
 
 func (WithdrawFrom) IsBcsEnum() {
 
+}
+
+// SenderAllowanceWithdrawFrom withdraws from Funder's balance under an Allowance object that Funder gave to the sender.
+type SenderAllowanceWithdrawFrom struct {
+	Funder    SuiAddress
+	Allowance ObjectID
+}
+
+// FrozenAddressWithdrawFrom seizes from the frozen SeizedFrom balance under a SeizeAuth object that the sender owns.
+type FrozenAddressWithdrawFrom struct {
+	SeizedFrom SuiAddress
+	SeizeAuth  ObjectID
 }
 
 type ObjectArg struct {

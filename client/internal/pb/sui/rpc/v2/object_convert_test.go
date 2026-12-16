@@ -185,6 +185,19 @@ func TestObjectData_ownerVariants(t *testing.T) {
 	}
 }
 
+func TestOwner_ToInternalOwnerConsensusAddress(t *testing.T) {
+	got, err := (&Owner{
+		Kind:    Owner_CONSENSUS_ADDRESS.Enum(),
+		Address: proto.String(longOwnerAddress),
+		Version: proto.Uint64(7),
+	}).ToInternalOwner()
+	require.NoError(t, err)
+	require.Equal(t, sui_types.Owner{ConsensusAddressOwner: &sui_types.ConsensusAddressOwner{
+		StartVersion: 7,
+		Owner:        mustAddress(t, longOwnerAddress),
+	}}, got)
+}
+
 func TestObjectData_invalidObjectID(t *testing.T) {
 	_, err := (&Object{ObjectId: proto.String("0xzz")}).ToInternalType(nil)
 	require.Error(t, err)

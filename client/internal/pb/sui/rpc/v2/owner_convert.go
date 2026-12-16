@@ -15,17 +15,26 @@ import (
 // object data and object changes.
 
 // ToInternalOwner converts an Owner into the sui_types.Owner enum. A
-// CONSENSUS_ADDRESS owner is surfaced as AddressOwner, the closest internal
-// variant; an unknown kind yields the zero value.
+// CONSENSUS_ADDRESS owner becomes ConsensusAddressOwner, with version as its
+// start_version. An unknown kind yields the zero value.
 func (x *Owner) ToInternalOwner() (sui_types.Owner, error) {
 	var out sui_types.Owner
 	switch x.GetKind() {
-	case Owner_ADDRESS, Owner_CONSENSUS_ADDRESS:
+	case Owner_ADDRESS:
 		addr, err := parseAddress(x.GetAddress())
 		if err != nil {
 			return out, fmt.Errorf("owner: %w", err)
 		}
 		out.AddressOwner = &addr
+	case Owner_CONSENSUS_ADDRESS:
+		addr, err := parseAddress(x.GetAddress())
+		if err != nil {
+			return out, fmt.Errorf("owner: %w", err)
+		}
+		out.ConsensusAddressOwner = &sui_types.ConsensusAddressOwner{
+			StartVersion: x.GetVersion(),
+			Owner:        addr,
+		}
 	case Owner_OBJECT:
 		addr, err := parseAddress(x.GetAddress())
 		if err != nil {
